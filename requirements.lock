@@ -410,7 +410,7 @@ pycparser==3.12
     # via cffi
 pycryptodome==4.5.0
     # via minio
-pydantic==2.14.3
+pydantic==2.14.4
     # via
     #   -r requirements.txt
     #   fastapi
@@ -420,7 +420,7 @@ pydantic==2.14.3
     #   thinc
     #   typer
     #   weasel
-pydantic-core==2.50.4
+pydantic-core==2.50.5
     # via pydantic
 pydantic-settings==2.16.3
     # via mcp
