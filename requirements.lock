@@ -115,7 +115,7 @@ ebcdic==2.0.1
     # via extract-msg
 et-xmlfile==2.0.0
     # via openpyxl
-extract-msg==0.58.2
+extract-msg==0.58.3
     # via -r requirements.txt
 ezdxf==1.4.5
     # via -r requirements.txt
