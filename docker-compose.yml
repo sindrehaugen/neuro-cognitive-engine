@@ -10,7 +10,7 @@
 
 services:
   redis:
-    image: redis:7.4-alpine
+    image: redis:8.12-alpine
     container_name: nce-redis
     # Redis AUTH (security): require a password sourced from ${REDIS_PASSWORD}
     # (env / secret manager — NEVER a literal here). Clients authenticate via the
@@ -97,7 +97,7 @@ services:
           memory: 2G
 
   mongodb:
-    image: mongo:7.0
+    image: mongo:9.0
     container_name: nce-mongo
     # Disk-I/O tuning (VI.5c D1): zstd block compressor (vs the snappy default)
     # for collection data — transcripts/code/payloads compress well, so this
@@ -908,7 +908,7 @@ services:
           memory: 256M
 
   ops-elm:
-    image: ollama/ollama:0.6.2
+    image: ollama/ollama:0.40.18
     profiles:
       - ops-elm
     container_name: nce-ops-elm
