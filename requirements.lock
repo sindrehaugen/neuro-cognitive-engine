@@ -438,7 +438,7 @@ pyparsing==3.3.3
     # via
     #   ezdxf
     #   oletools
-pypdf==7.1.0
+pypdf==7.2.0
     # via -r requirements.txt
 pypdfium2==5.15.2
     # via pdfplumber
