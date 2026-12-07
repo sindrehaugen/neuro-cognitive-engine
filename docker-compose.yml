@@ -908,7 +908,7 @@ services:
           memory: 256M
 
   ops-elm:
-    image: ollama/ollama:0.40.18
+    image: ollama/ollama:0.40.21
     profiles:
       - ops-elm
     container_name: nce-ops-elm
