@@ -105,8 +105,13 @@ def _try_treesitter_parse(raw_code: str, language: str) -> list[CodeChunk] | Non
     caller can fall back gracefully — no hard import-time crash.
     """
     try:
-        from tree_sitter_language_pack import get_parser
+        import tree_sitter_language_pack as _tslp
     except ImportError:
+        return None
+
+    get_parser = getattr(_tslp, "get_parser", None)
+    get_language = getattr(_tslp, "get_language", None)
+    if get_parser is None and get_language is None:
         return None
 
     if not _is_pack_supported(language):
@@ -114,9 +119,14 @@ def _try_treesitter_parse(raw_code: str, language: str) -> list[CodeChunk] | Non
         return None
 
     try:
-        parser = get_parser(language)  # type: ignore[arg-type]
-        # tree-sitter-language-pack >=1.12 ships its own native binding whose
-        # ``parse`` takes ``str``; the legacy tree_sitter binding takes bytes.
+        if get_parser is not None:
+            parser = get_parser(language)  # type: ignore[arg-type]
+        else:
+            from tree_sitter import Parser
+
+            parser = Parser(get_language(language))  # type: ignore[misc]
+        # tree-sitter-language-pack >=1.12,<2.0 ships its own native binding whose
+        # ``parse`` takes ``str``; >=2.0 / tree_sitter.Parser takes bytes.
         try:
             tree = parser.parse(raw_code)
         except TypeError:
