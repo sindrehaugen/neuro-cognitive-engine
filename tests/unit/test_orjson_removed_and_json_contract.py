@@ -178,19 +178,43 @@ def test_mcp_http_gateway_json_strict_parsing_and_serialization() -> None:
 
 
 @pytest.mark.asyncio
-async def test_consolidation_rejects_nan_json_embeddings() -> None:
+async def test_consolidation_rejects_nan_json_embeddings(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
     """Verify ConsolidationWorker._cluster_memories_async drops non-standard NaN JSON embeddings."""
+    import logging
+
+    import numpy as np
+
     from nce.consolidation import ConsolidationWorker
 
+    captured_shapes: list[tuple[int, ...]] = []
+
+    class _FakeHDBSCAN:
+        def __init__(self, min_cluster_size: int = 2) -> None:
+            self.min_cluster_size = min_cluster_size
+
+        def fit_predict(self, x: np.ndarray) -> np.ndarray:
+            captured_shapes.append(tuple(x.shape))
+            return np.zeros(len(x), dtype=int)
+
     worker = ConsolidationWorker(pool=MagicMock(), provider=MagicMock())
+    nan_id = uuid.uuid4()
     memories = [
         {"id": uuid.uuid4(), "embedding": "[0.1, 0.2]"},
         {"id": uuid.uuid4(), "embedding": "[0.1, 0.2]"},
-        {"id": uuid.uuid4(), "embedding": "[NaN, 0.2]"},
+        {"id": nan_id, "embedding": "[NaN, 0.2]"},
     ]
-    valid_mems, clusters = await worker._cluster_memories_async(memories)
+    with (
+        caplog.at_level(logging.WARNING, logger="nce.consolidation"),
+        patch("sklearn.cluster.HDBSCAN", _FakeHDBSCAN),
+    ):
+        valid_mems, clusters = await worker._cluster_memories_async(memories)
+
     assert len(valid_mems) == 2
-    assert isinstance(clusters, dict)
+    assert captured_shapes == [(2, 2)]
+    assert 0 in clusters and len(clusters[0]) == 2
+    assert f"Failed to parse embedding for memory {nan_id}" in caplog.text
 
 
 @pytest.mark.asyncio
