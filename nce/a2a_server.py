@@ -44,7 +44,7 @@ from datetime import datetime, timezone
 from typing import TYPE_CHECKING, Any
 from uuid import uuid4
 
-import orjson
+import pydantic_core
 from starlette.applications import Starlette
 from starlette.middleware import Middleware
 from starlette.requests import Request
@@ -229,7 +229,11 @@ async def _store_task(task_id: str, task: dict[str, Any]) -> None:
     if _engine is not None and _engine.redis_client is not None:
         try:
             key = f"nce:a2a:tasks:{task_id}"
-            await _engine.redis_client.set(key, orjson.dumps(task).decode("utf-8"), ex=3600)
+            await _engine.redis_client.set(
+                key,
+                pydantic_core.to_json(task, inf_nan_mode="null", fallback=str).decode("utf-8"),
+                ex=3600,
+            )
         except Exception as exc:
             log.warning("Failed to store task in Redis: %s", exc)
 
@@ -240,7 +244,7 @@ async def _get_task(task_id: str) -> dict[str, Any] | None:
             key = f"nce:a2a:tasks:{task_id}"
             raw = await _engine.redis_client.get(key)
             if raw:
-                return orjson.loads(raw)
+                return pydantic_core.from_json(raw, allow_inf_nan=False, cache_strings=False)
         except Exception as exc:
             log.warning("Failed to get task from Redis: %s", exc)
     return _tasks.get(task_id)
@@ -458,7 +462,7 @@ async def get_agent_card(request: Request) -> Response:
         url_key = str(_AGENT_CARD.get("url") or "")
         cached = _AGENT_CARD_JSON_CACHE
         if cached is None or cached[0] != url_key:
-            payload_bytes = orjson.dumps(_AGENT_CARD)
+            payload_bytes = pydantic_core.to_json(_AGENT_CARD, inf_nan_mode="null")
             _AGENT_CARD_JSON_CACHE = (url_key, payload_bytes)
         else:
             payload_bytes = cached[1]
@@ -600,7 +604,14 @@ async def tasks_send(request: Request) -> JSONResponse:
             task = _make_task(
                 task_id,
                 "completed",
-                artifacts=[{"type": "text", "text": orjson.dumps(result).decode("utf-8")}],
+                artifacts=[
+                    {
+                        "type": "text",
+                        "text": pydantic_core.to_json(
+                            result, inf_nan_mode="null", fallback=str
+                        ).decode("utf-8"),
+                    }
+                ],
             )
             await _store_task(task_id, task)
             return JSONResponse(task, status_code=200)
