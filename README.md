@@ -337,7 +337,7 @@ See [docs/plugin_development.md](docs/plugin_development.md) for the `nce.connec
 - **Coordination & Queues:** Redis 7.4 + `rq`
 - **Object Storage:** MinIO (S3-compatible API)
 - **NLP, Clustering & Verification:** ONNX Runtime / OpenVINO, `sentence-transformers`, `cross-encoder/nli-deberta-v3-small`, `scikit-learn` HDBSCAN, `spaCy`, `NetworkX`
-- **Parsing & Serialization:** `Tree-sitter` (AST chunking), `orjson`, `defusedxml` (XXE / entity-expansion protection), `Pydantic V2`
+- **Parsing & Serialization:** `Tree-sitter` (AST chunking), `pydantic_core`, `defusedxml` (XXE / entity-expansion protection), `Pydantic V2`
 - **Observability:** OpenTelemetry (OTLP / Jaeger), Prometheus metrics
 
 Locked transitive dependencies live in [`requirements.lock`](requirements.lock) (`make lockfile`).

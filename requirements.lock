@@ -362,8 +362,6 @@ openvino==2026.5.0
     # via -r requirements.txt
 openvino-telemetry==2026.5.1
     # via openvino
-orjson==3.13.0
-    # via -r requirements.txt
 packaging==26.4
     # via
     #   deprecation
