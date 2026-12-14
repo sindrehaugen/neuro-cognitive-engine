@@ -42,7 +42,7 @@ tenacity>=9.2.1              # Retry / resilience decorator
 aiosmtplib>=5.1.3,<6        # SMTP alerts (lazy-imported in nce.notifications); >=5.1.1 fixes PYSEC-2026-2338
 
 # --- NLP / Semantic Track ----------------------------------------------------
-spacy>=3.8.18
+spacy>=3.8.21
 # After install run: python -m spacy download en_core_web_sm
 
 # --- AST Parsing (Deterministic Track) --------------------------------------
