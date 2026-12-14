@@ -39,11 +39,6 @@ from starlette.requests import Request
 from starlette.responses import Response
 from starlette.routing import Route
 
-try:
-    import orjson as _orjson
-except ImportError:  # pragma: no cover - fallback when orjson is absent
-    _orjson = None  # type: ignore[assignment]
-
 
 def _enforce_offline_env() -> None:
     """Ensure air-gapped offline HuggingFace/Transformers flags are active when unset or blank."""
@@ -769,10 +764,7 @@ async def _schema_fallback_object_async(
 
 
 def _json_response(payload: dict[str, Any], status_code: int = 200) -> Response:
-    if _orjson is not None:
-        content = _orjson.dumps(payload)
-    else:
-        content = json.dumps(payload).encode("utf-8")
+    content = json.dumps(payload).encode("utf-8")
     return Response(content=content, status_code=status_code, media_type="application/json")
 
 
@@ -811,7 +803,7 @@ async def _read_json_body(request: Request) -> tuple[dict[str, Any] | None, int,
 
     raw = b"".join(chunks) if chunks else b"{}"
     try:
-        parsed = _orjson.loads(raw) if _orjson is not None else json.loads(raw.decode("utf-8"))
+        parsed = json.loads(raw.decode("utf-8"))
     except Exception as exc:
         return None, 400, f"invalid JSON: {exc}"
     if not isinstance(parsed, dict):

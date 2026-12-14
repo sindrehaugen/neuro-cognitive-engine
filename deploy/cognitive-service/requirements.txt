@@ -7,7 +7,6 @@ onnx==1.23.2
 onnxruntime==1.32.0
 uvicorn[standard]==0.54.0
 starlette==1.10.0
-orjson==3.13.0
 sentence-transformers==6.3.0
 transformers==5.23.0
 huggingface-hub==2.4.0
