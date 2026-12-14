@@ -30,7 +30,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any
 
-import orjson
+import pydantic_core
 from starlette.applications import Starlette
 from starlette.middleware import Middleware
 from starlette.requests import Request
@@ -1340,7 +1340,9 @@ def create_mcp_gateway_app(engine: Any = None, lifespan: Any = None) -> Starlett
                     # Evict if revoked on another worker process
                     _GATEWAY_SESSIONS.pop(session_id, None)
                 else:
-                    s_data = orjson.loads(raw_redis_sess)
+                    s_data = pydantic_core.from_json(
+                        raw_redis_sess, allow_inf_nan=False, cache_strings=False
+                    )
                     if session_id not in _GATEWAY_SESSIONS:
                         _store_gateway_session(
                             MCPGatewaySession(
@@ -1594,7 +1596,14 @@ def create_mcp_gateway_app(engine: Any = None, lifespan: Any = None) -> Starlett
                     "jsonrpc": "2.0",
                     "id": req_id,
                     "result": {
-                        "content": [{"type": "text", "text": orjson.dumps(res).decode("utf-8")}],
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": pydantic_core.to_json(
+                                    res, inf_nan_mode="null", fallback=str
+                                ).decode("utf-8"),
+                            }
+                        ],
                         "isError": False,
                     },
                 }
@@ -1814,13 +1823,18 @@ def create_mcp_gateway_app(engine: Any = None, lifespan: Any = None) -> Starlett
                         if len(raw_result) == 1:
                             res_text = str(raw_result[0].text)
                         else:
-                            res_text = orjson.dumps(
-                                [getattr(item, "text", str(item)) for item in raw_result]
+                            res_text = pydantic_core.to_json(
+                                [getattr(item, "text", str(item)) for item in raw_result],
+                                inf_nan_mode="null",
                             ).decode("utf-8")
                     else:
-                        res_text = orjson.dumps(raw_result, default=str).decode("utf-8")
+                        res_text = pydantic_core.to_json(
+                            raw_result, inf_nan_mode="null", fallback=str
+                        ).decode("utf-8")
                 elif isinstance(raw_result, dict):
-                    res_text = orjson.dumps(raw_result, default=str).decode("utf-8")
+                    res_text = pydantic_core.to_json(
+                        raw_result, inf_nan_mode="null", fallback=str
+                    ).decode("utf-8")
                 else:
                     res_text = str(raw_result)
 
@@ -1886,7 +1900,9 @@ def create_mcp_gateway_app(engine: Any = None, lifespan: Any = None) -> Starlett
 
         try:
             body_bytes = await request.body()
-            body_json = orjson.loads(body_bytes)
+            body_json = pydantic_core.from_json(
+                body_bytes, allow_inf_nan=False, cache_strings=False
+            )
         except Exception as parse_exc:
             return JSONResponse(
                 {
@@ -1957,7 +1973,9 @@ def create_mcp_gateway_app(engine: Any = None, lifespan: Any = None) -> Starlett
         if wants_sse:
 
             async def sse_response_generator():
-                data_str = orjson.dumps(response_payload, default=str).decode("utf-8")
+                data_str = pydantic_core.to_json(
+                    response_payload, inf_nan_mode="null", fallback=str
+                ).decode("utf-8")
                 yield f"event: message\ndata: {data_str}\n\n"
 
             return StreamingResponse(
@@ -1971,7 +1989,7 @@ def create_mcp_gateway_app(engine: Any = None, lifespan: Any = None) -> Starlett
             )
 
         return Response(
-            content=orjson.dumps(response_payload, default=str),
+            content=pydantic_core.to_json(response_payload, inf_nan_mode="null", fallback=str),
             media_type="application/json",
             headers={"Mcp-Session-Id": session.session_id},
         )
@@ -2042,7 +2060,9 @@ def create_mcp_gateway_app(engine: Any = None, lifespan: Any = None) -> Starlett
             try:
                 raw_redis_sess = await redis_c.hget(_REDIS_MCP_SESSIONS_KEY, session_id)
                 if raw_redis_sess is not None:
-                    s_data = orjson.loads(raw_redis_sess)
+                    s_data = pydantic_core.from_json(
+                        raw_redis_sess, allow_inf_nan=False, cache_strings=False
+                    )
                     session = MCPGatewaySession(
                         session_id=session_id,
                         namespace_id=str(s_data["namespace_id"]),
