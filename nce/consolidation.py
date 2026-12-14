@@ -15,7 +15,7 @@ from typing import Any
 from uuid import UUID
 
 import asyncpg
-import orjson
+import pydantic_core
 from cachetools import TTLCache
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -172,7 +172,7 @@ class ConsolidationWorker:
             if raw_emb:
                 try:
                     emb_list = (
-                        orjson.loads(raw_emb)
+                        pydantic_core.from_json(raw_emb, allow_inf_nan=False, cache_strings=False)
                         if isinstance(raw_emb, (str, bytes, bytearray))
                         else raw_emb
                     )
