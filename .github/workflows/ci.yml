@@ -96,7 +96,22 @@ jobs:
         DRIVE_CHANNEL_TOKEN: test-drive-token
         MINIO_ACCESS_KEY: test-minio-access-key
         MINIO_SECRET_KEY: test-minio-secret-key
-      run: pytest tests/ -m "not integration and not perf and not live" -q --tb=short
+      run: |
+        set +e
+        pytest tests/ -m "not integration and not perf and not live" -q --tb=short > /tmp/pytest.out 2>&1
+        rc=$?
+        cat /tmp/pytest.out
+        if [ $rc -ne 0 ]; then
+          python3 -c '
+        txt = open("/tmp/pytest.out").read()
+        for line in txt.splitlines():
+            if line.startswith(("FAILED ", "ERROR ")):
+                print("::error::" + line[:500])
+        tail = txt[-3000:].replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+        print("::error::" + tail)
+        '
+        fi
+        exit $rc
     - name: Empty with-block gate
       run: python scripts/check_empty_with.py
   security:
