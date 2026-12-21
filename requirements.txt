@@ -112,7 +112,7 @@ striprtf>=0.0.35
 defusedxml>=0.7.1
 nbformat>=5.11.1
 lxml>=6.2.1
-PyYAML>=6.0.4
+PyYAML>=6.0.5
 
 # --- Diagram / CAD / Encrypted Office formats --------------------------------
 vsdx>=0.6.1
