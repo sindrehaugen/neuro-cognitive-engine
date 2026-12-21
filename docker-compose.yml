@@ -960,7 +960,7 @@ services:
   # the live trimcp-1 stack (5432).
   citus-coordinator:
     image: citusdata/citus:15.0.0
-    # NOTE: 12.1.1 is PostgreSQL 16 but lacks pgvector. Swap for a combined image.
+    # NOTE: 15.0.0 is PostgreSQL 18.7 and still lacks pgvector. Swap for a combined image.
     profiles:
       - citus
     container_name: nce-citus-coordinator
