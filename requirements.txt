@@ -53,7 +53,7 @@ tree-sitter-language-pack>=1.23.1
 rq>=3.1.0
 
 # --- Scheduling --------------------------------------------------------------
-APScheduler>=3.11.3          # Bridge subscription renewal + dep-audit scheduler
+APScheduler>=3.11.4          # Bridge subscription renewal + dep-audit scheduler
 
 # --- Caching -----------------------------------------------------------------
 cachetools>=7.3.6            # Signing key cache TTL eviction
